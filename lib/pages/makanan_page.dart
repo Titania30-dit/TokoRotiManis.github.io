@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 
 // Halaman utama Menu Kue Modern
 class KueModernPage extends StatefulWidget {
@@ -15,49 +15,49 @@ class _KueModernPageState extends State<KueModernPage> {
     {
       "name": "Cheesecake",
       "description": "Kue lembut dengan cream cheese premium",
-      "price": "Rp 28.000",
+      "price": "28000",
       "image": "assets/images/cheesecake.png"
     },
     {
       "name": "Red Velvet",
       "description": "Kue merah lembut dengan cream cheese frosting",
-      "price": "Rp 30.000",
+      "price": "30000",
       "image": "assets/images/red_velvet.png"
     },
     {
       "name": "Cupcake",
       "description": "Kue mungil manis dengan topping buttercream",
-      "price": "Rp 15.000",
+      "price": "15000",
       "image": "assets/images/cupcake.png"
     },
     {
       "name": "Macaron",
       "description": "Kue khas Prancis dengan berbagai rasa",
-      "price": "Rp 22.000",
+      "price": "22000",
       "image": "assets/images/macaron.png"
     },
     {
       "name": "Tiramisu",
       "description": "Kue Italia dengan kopi dan krim mascarpone",
-      "price": "Rp 32.000",
+      "price": "32000",
       "image": "assets/images/tiramisu.png"
     },
     {
       "name": "Brownies",
       "description": "Cokelat panggang legit dan fudgy",
-      "price": "Rp 18.000",
+      "price": "18000",
       "image": "assets/images/brownies.png"
     },
     {
       "name": "Pudding Caramel",
       "description": "Puding lembut dengan saus karamel manis",
-      "price": "Rp 14.000",
+      "price": "14000",
       "image": "assets/images/pudding.png"
     },
     {
       "name": "Mousse",
       "description": "Kue krim lembut dengan tekstur airy",
-      "price": "Rp 20.000",
+      "price": "20000",
       "image": "assets/images/mousse.png"
     },
   ];
@@ -65,18 +65,36 @@ class _KueModernPageState extends State<KueModernPage> {
   // variabel pencarian
   String searchQuery = "";
 
-  // keranjang
-  List<Map<String, String>> cart = [];
+  // daftar keranjang
+  final List<Map<String, dynamic>> keranjang = [];
 
-  void addToCart(Map<String, String> menu) {
+  // fungsi tambah ke keranjang (sama seperti di halaman makanan)
+  void tambahKeKeranjang(Map<String, String> menu) {
     setState(() {
-      cart.add(menu);
+      final index =
+          keranjang.indexWhere((item) => item['nama'] == menu['name']);
+      if (index != -1) {
+        keranjang[index]['qty'] += 1;
+      } else {
+        keranjang.add({
+          'nama': menu['name'],
+          'harga': int.parse(menu['price']!),
+          'qty': 1,
+          'image': menu['image'],
+        });
+      }
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("${menu['name']} ditambahkan ke keranjang 🧺"),
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Filter list berdasarkan pencarian
     final filteredMenus = menus.where((menu) {
       final name = menu["name"]!.toLowerCase();
       final query = searchQuery.toLowerCase();
@@ -94,10 +112,10 @@ class _KueModernPageState extends State<KueModernPage> {
             icon: const Icon(Icons.shopping_cart),
             onPressed: () {
               Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => KeranjangPage(cart: cart),
-                ),
+              context,
+              MaterialPageRoute(
+                builder: (context) => KeranjangPage(keranjang: keranjang),
+              ),
               );
             },
           ),
@@ -107,14 +125,15 @@ class _KueModernPageState extends State<KueModernPage> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Search bar
+            // search bar
             TextField(
               decoration: InputDecoration(
                 hintText: "Cari kue...",
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -128,12 +147,11 @@ class _KueModernPageState extends State<KueModernPage> {
             ),
             const SizedBox(height: 16),
 
-            // List kue modern
+            // list menu
             Expanded(
               child: Card(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                    borderRadius: BorderRadius.circular(16)),
                 elevation: 6,
                 color: Colors.white,
                 child: ListView.separated(
@@ -153,14 +171,18 @@ class _KueModernPageState extends State<KueModernPage> {
                       ),
                       title: Text(menu["name"]!),
                       subtitle: Text(menu["description"]!),
-                      trailing: Text(menu["price"]!),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.add_shopping_cart),
+                        color: Colors.pink[400],
+                        onPressed: () => tambahKeKeranjang(menu),
+                      ),
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => KueModernDetailPage(
                               menu: menu,
-                              onBuy: addToCart,
+                              onTambah: tambahKeKeranjang,
                             ),
                           ),
                         );
@@ -177,23 +199,24 @@ class _KueModernPageState extends State<KueModernPage> {
   }
 }
 
-// Halaman detail menu kue modern
+// Halaman detail kue modern
 class KueModernDetailPage extends StatelessWidget {
   final Map<String, String> menu;
-  final Function(Map<String, String>) onBuy;
+  final Function(Map<String, String>) onTambah;
 
   const KueModernDetailPage({
     super.key,
     required this.menu,
-    required this.onBuy,
+    required this.onTambah,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.pink[50],
       appBar: AppBar(
-        title: Text(menu["name"]!),
         backgroundColor: Colors.pink[400],
+        title: Text(menu["name"]!),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -223,33 +246,32 @@ class KueModernDetailPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              "Harga: ${menu["price"]!}",
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              "Harga: Rp ${menu["price"]!}",
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
+            Center(
+              child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.pink[400],
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.add_shopping_cart),
+                label: const Text(
+                  "Tambah ke Keranjang",
+                  style: TextStyle(fontSize: 18),
                 ),
                 onPressed: () {
-                  onBuy(menu);
+                  onTambah(menu);
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("${menu["name"]} ditambahkan ke keranjang")),
-                  );
                 },
-                child: const Text(
-                  "Beli",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
               ),
             ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -257,31 +279,68 @@ class KueModernDetailPage extends StatelessWidget {
   }
 }
 
-// Halaman Keranjang
+// Halaman keranjang (sesuai makanan page)
 class KeranjangPage extends StatelessWidget {
-  final List<Map<String, String>> cart;
+  final List<Map<String, dynamic>> keranjang;
 
-  const KeranjangPage({super.key, required this.cart});
+  const KeranjangPage({super.key, required this.keranjang});
 
   @override
   Widget build(BuildContext context) {
+    int total = keranjang.fold(
+        0, (sum, item) => sum + (item['harga'] * item['qty'] as int));
+
     return Scaffold(
+      backgroundColor: Colors.pink[50],
       appBar: AppBar(
-        title: const Text("Keranjang"),
         backgroundColor: Colors.pink[400],
+        title: const Text("Keranjang"),
       ),
-      body: cart.isEmpty
-          ? const Center(child: Text("Keranjang kosong"))
-          : ListView.builder(
-              itemCount: cart.length,
-              itemBuilder: (context, index) {
-                final item = cart[index];
-                return ListTile(
-                  leading: Image.asset(item["image"]!, width: 50, height: 50, fit: BoxFit.cover),
-                  title: Text(item["name"]!),
-                  subtitle: Text(item["price"]!),
-                );
-              },
+      body: keranjang.isEmpty
+          ? const Center(child: Text("Keranjang kosong 🧁"))
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: keranjang.length,
+                    itemBuilder: (context, index) {
+                      final item = keranjang[index];
+                      return ListTile(
+                        leading: Image.asset(
+                          item['image'],
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.cover,
+                        ),
+                        title: Text(item['nama']),
+                        subtitle: Text("Rp ${item['harga']} x ${item['qty']}"),
+                        trailing: Text(
+                            "Rp ${(item['harga'] * item['qty']).toString()}"),
+                      );
+                    },
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  color: Colors.pink[100],
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Total:",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        "Rp $total",
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
     );
   }

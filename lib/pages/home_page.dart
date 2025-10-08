@@ -26,14 +26,17 @@ class HomePage extends StatelessWidget {
         ),
         centerTitle: true,
         actions: [
-          // 🔹 Tombol Keranjang
+          // 🔹 Tombol Keranjang (menampilkan SnackBar)
           IconButton(
             icon: const Icon(Icons.shopping_cart, color: Colors.white),
             onPressed: () {
-              Navigator.push(
-                context,
-              MaterialPageRoute(builder: (_) => const KueModernPage()),
-             );
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Keranjang masih kosong 🛒"),
+                  duration: Duration(seconds: 2),
+                  backgroundColor: Colors.brown,
+                ),
+              );
             },
           ),
 
@@ -73,14 +76,15 @@ class HomePage extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.brown[400],
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 40, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 icon: const Icon(Icons.menu_book),
-                label: const Text("Menu Spesial", style: TextStyle(fontSize: 18)),
+                label:
+                    const Text("Menu Spesial", style: TextStyle(fontSize: 18)),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -96,8 +100,8 @@ class HomePage extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green[400],
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 40, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -119,8 +123,8 @@ class HomePage extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue[400],
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 40, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

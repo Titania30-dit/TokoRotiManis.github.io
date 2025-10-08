@@ -78,14 +78,23 @@ class _SplashScreenState extends State<SplashScreen> {
               bottom: 24,
               left: 0,
               right: 0,
-              child: Text(
-                "by : Dita Titania",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontStyle: FontStyle.italic,
-                  color: Colors.brown[800],
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(
+                    color: Colors.brown,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    "by : Dita Titania",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.brown[800],
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

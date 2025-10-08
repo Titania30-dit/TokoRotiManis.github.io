@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'keranjang_page.dart';
 
-
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final List<Map<String, dynamic>> keranjang; // ✅ tipe data jelas
 
-  const CustomAppBar({super.key, required this.title});
+  const CustomAppBar({
+    super.key,
+    required this.title,
+    required this.keranjang,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const KeranjangPage()),
+              MaterialPageRoute(
+                builder: (_) => KeranjangPage(keranjang: keranjang),
+              ),
             );
           },
         ),

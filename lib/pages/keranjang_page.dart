@@ -1,71 +1,83 @@
 import 'package:flutter/material.dart';
+import 'struk_page.dart';
 
 class KeranjangPage extends StatelessWidget {
-  const KeranjangPage({super.key});
+  final List<Map<String, dynamic>> keranjang;
+
+  const KeranjangPage({super.key, required this.keranjang});
+
+  double getTotalHarga() {
+    double total = 0;
+    for (var item in keranjang) {
+      total += item['harga'] ?? 0;
+    }
+    return total;
+  }
 
   @override
   Widget build(BuildContext context) {
-    // sementara isi dummy
-    List<Map<String, dynamic>> keranjang = [
-      {"nama": "Roti Cokelat", "harga": 10000, "qty": 2},
-      {"nama": "Croissant", "harga": 15000, "qty": 1},
-    ];
-
-    int total = keranjang.fold(
-      0,
-      (sum, item) => sum + (item["harga"] as int) * (item["qty"] as int),
-    );
+    final totalHarga = getTotalHarga();
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.brown[400],
-        title: const Text("Keranjang Belanja"),
-        centerTitle: true,
+        title: const Text('Keranjang Belanja 🛍️'),
+        backgroundColor: Colors.brown,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             Expanded(
-              child: ListView.builder(
-                itemCount: keranjang.length,
-                itemBuilder: (context, index) {
-                  var item = keranjang[index];
-                  return Card(
-                    child: ListTile(
-                      title: Text(item["nama"]),
-                      subtitle: Text("Qty: ${item["qty"]}"),
-                      trailing: Text("Rp ${item["harga"] * item["qty"]}"),
+              child: keranjang.isEmpty
+                  ? const Center(child: Text("Keranjang kosong 😢"))
+                  : ListView.builder(
+                      itemCount: keranjang.length,
+                      itemBuilder: (context, index) {
+                        final item = keranjang[index];
+                        return Card(
+                          child: ListTile(
+                            leading: Image.asset(
+                              item['gambar'],
+                              width: 50,
+                            ),
+                            title: Text(item['nama']),
+                            subtitle:
+                                Text('Rp ${item['harga'].toStringAsFixed(0)}'),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              "Total: Rp $total",
-              style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-              ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Checkout berhasil! 🎉"),
+            const Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "Total: Rp ${totalHarga.toStringAsFixed(0)}",
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    // Arahkan ke halaman Struk
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => StrukPage(
+                          namaPembeli: 'Dita Titania', // bisa diganti dinamis
+                          totalHarga: totalHarga,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.receipt_long),
+                  label: const Text("Bayar"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.brown,
                   ),
-                );
-              },
-              child: const Text(
-                "Checkout",
-                style: TextStyle(fontSize: 18, color: Colors.white),
-              ),
-            )
+                ),
+              ],
+            ),
           ],
         ),
       ),

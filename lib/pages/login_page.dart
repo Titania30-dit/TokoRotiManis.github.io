@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'home_page.dart'; // pastikan path ini benar
+import 'home_page.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -21,10 +22,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _loginBebas() {
-    // ambil username, kalau kosong pakai "Guest"
+    // Ambil username, kalau kosong pakai "Guest"
     final username = usernameC.text.trim().isEmpty ? 'Guest' : usernameC.text.trim();
 
-    // langsung pindah tanpa validasi apapun
+    // Langsung pindah tanpa validasi apapun
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => HomePage(username: username)),
@@ -41,8 +42,16 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset('assets/logo.png', width: 80, height: 80, errorBuilder: (_, __, ___) => const Icon(Icons.bakery_dining, size: 80, color: Colors.brown)),
+              // Logo
+              Image.asset(
+                'assets/logo.png',
+                width: 80,
+                height: 80,
+                errorBuilder: (_, __, ___) => const Icon(Icons.bakery_dining, size: 80, color: Colors.brown),
+              ),
               const SizedBox(height: 12),
+
+              // Judul
               Text(
                 "Toko Roti Manis",
                 style: TextStyle(
@@ -53,6 +62,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 30),
 
+              // Kartu login
               Card(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 6,
@@ -92,21 +102,48 @@ class _LoginPageState extends State<LoginPage> {
                               _obscurePassword ? Icons.visibility_off : Icons.visibility,
                               color: Colors.brown,
                             ),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            onPressed: () =>
+                                setState(() => _obscurePassword = !_obscurePassword),
                           ),
                         ),
                       ),
                       const SizedBox(height: 24),
+
+                      // Tombol masuk
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.brown[400],
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                           elevation: 4,
                         ),
                         onPressed: _loginBebas,
-                        child: const Text("Masuk", style: TextStyle(fontSize: 18)),
+                        child: const Text(
+                          "Masuk",
+                          style: TextStyle(fontSize: 18),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // 🔗 Tombol ke halaman register
+                      TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const RegisterPage()),
+                          );
+                        },
+                        child: const Text(
+                          "Belum punya akun? Daftar di sini",
+                          style: TextStyle(
+                            color: Colors.brown,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -114,7 +151,10 @@ class _LoginPageState extends State<LoginPage> {
               ),
 
               const SizedBox(height: 40),
-              Text("Selamat datang di toko roti kami 🍩", style: TextStyle(color: Colors.brown[600])),
+              Text(
+                "Selamat datang di toko roti kami 🍩",
+                style: TextStyle(color: Colors.brown[600]),
+              ),
             ],
           ),
         ),

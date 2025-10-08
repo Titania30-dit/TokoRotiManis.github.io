@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'keranjang_page.dart';
 
 
-// Halaman utama Menu Minuman Modern
+// Halaman utama Menu Minuman Modern ☕
 class MinumanPage extends StatefulWidget {
   const MinumanPage({super.key});
 
@@ -10,64 +11,86 @@ class MinumanPage extends StatefulWidget {
 }
 
 class _MinumanPageState extends State<MinumanPage> {
-  // Daftar menu minuman modern (pakai gambar)
+  // Daftar menu minuman modern
   final List<Map<String, String>> menus = const [
     {
       "name": "Cappuccino",
       "description": "Kopi espresso dengan susu berbusa",
-      "price": "Rp 25.000",
-      "image": "cappuccino.png"
+      "price": "25000",
+      "image": "assets/images/cappuccino.png"
     },
     {
       "name": "Latte",
       "description": "Espresso dengan susu hangat creamy",
-      "price": "Rp 28.000",
-      "image": "latte.png"
+      "price": "28000",
+      "image": "assets/images/latte.png"
     },
     {
       "name": "Matcha Latte",
       "description": "Susu dengan bubuk teh hijau Jepang",
-      "price": "Rp 30.000",
-      "image": "matcha.png"
+      "price": "30000",
+      "image": "assets/images/matcha.png"
     },
     {
       "name": "Milkshake Cokelat",
       "description": "Susu segar dengan cokelat kental",
-      "price": "Rp 22.000",
-      "image": "milkshake.png"
+      "price": "22000",
+      "image": "assets/images/milkshake.png"
     },
     {
       "name": "Smoothie Berry",
       "description": "Campuran buah berry segar dengan yoghurt",
-      "price": "Rp 35.000",
-      "image": "smoothie.png"
+      "price": "35000",
+      "image": "assets/images/smoothie.png"
     },
     {
       "name": "Boba Tea",
       "description": "Teh susu dengan topping boba kenyal",
-      "price": "Rp 27.000",
-      "image": "boba.png"
+      "price": "27000",
+      "image": "assets/images/boba.png"
     },
     {
       "name": "Mojito Mocktail",
       "description": "Perpaduan mint, lemon, dan soda segar",
-      "price": "Rp 32.000",
-      "image": "mojito.png"
+      "price": "32000",
+      "image": "assets/images/mojito.png"
     },
     {
       "name": "Es Kopi Susu",
       "description": "Kopi dingin dengan campuran susu manis",
-      "price": "Rp 20.000",
-      "image": "es_kopi.png"
+      "price": "20000",
+      "image": "assets/images/es_kopi.png"
     },
   ];
 
-  // variabel pencarian
   String searchQuery = "";
+  final List<Map<String, dynamic>> keranjang = [];
+
+  void tambahKeKeranjang(Map<String, String> menu) {
+    setState(() {
+      final index = keranjang.indexWhere((item) => item['nama'] == menu['name']);
+      if (index != -1) {
+        keranjang[index]['qty'] += 1;
+      } else {
+        keranjang.add({
+          'nama': menu['name'],
+          'harga': int.parse(menu['price']!),
+          'qty': 1,
+          'image': menu['image'],
+        });
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("${menu['name']} ditambahkan ke keranjang 🧺"),
+        duration: const Duration(seconds: 1),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Filter menu berdasarkan query
     final filteredMenus = menus.where((menu) {
       final name = menu["name"]!.toLowerCase();
       final query = searchQuery.toLowerCase();
@@ -80,12 +103,25 @@ class _MinumanPageState extends State<MinumanPage> {
         backgroundColor: Colors.blue[400],
         title: const Text("Menu Minuman Modern"),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => KeranjangPage(keranjang: keranjang),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Search bar
+            // 🔍 Search bar
             TextField(
               decoration: InputDecoration(
                 hintText: "Cari minuman...",
@@ -107,12 +143,11 @@ class _MinumanPageState extends State<MinumanPage> {
             ),
             const SizedBox(height: 16),
 
-            // List minuman
+            // 🍹 List menu minuman
             Expanded(
               child: Card(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                    borderRadius: BorderRadius.circular(16)),
                 elevation: 6,
                 color: Colors.white,
                 child: ListView.separated(
@@ -124,7 +159,7 @@ class _MinumanPageState extends State<MinumanPage> {
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.asset(
-                          "assets/images/${menu["image"]!}",
+                          menu["image"]!,
                           width: 50,
                           height: 50,
                           fit: BoxFit.cover,
@@ -132,17 +167,18 @@ class _MinumanPageState extends State<MinumanPage> {
                       ),
                       title: Text(menu["name"]!),
                       subtitle: Text(menu["description"]!),
-                      trailing: Text(
-                        menu["price"]!,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.add_shopping_cart),
+                        color: Colors.blue[400],
+                        onPressed: () => tambahKeKeranjang(menu),
                       ),
                       onTap: () {
                         Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => MinumanDetailPage(menu: menu),
-                          ),
-                        );
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => KeranjangPage(keranjang: keranjang),
+                        ),
+                      );
                       },
                     );
                   },
@@ -156,30 +192,39 @@ class _MinumanPageState extends State<MinumanPage> {
   }
 }
 
-// Halaman detail menu minuman modern
+// Halaman detail minuman 🍸
 class MinumanDetailPage extends StatelessWidget {
   final Map<String, String> menu;
-  const MinumanDetailPage({super.key, required this.menu});
+  final Function(Map<String, String>) onTambah;
+
+  const MinumanDetailPage({
+    super.key,
+    required this.menu,
+    required this.onTambah,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.blue[50],
       appBar: AppBar(
-        title: Text(menu["name"]!),
         backgroundColor: Colors.blue[400],
+        title: Text(menu["name"]!),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                "assets/images/${menu["image"]!}",
-                width: 200,
-                height: 200,
-                fit: BoxFit.cover,
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  menu["image"]!,
+                  width: 200,
+                  height: 200,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -191,20 +236,105 @@ class MinumanDetailPage extends StatelessWidget {
             Text(
               menu["description"]!,
               style: const TextStyle(fontSize: 18),
-              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             Text(
-              "Harga: ${menu["price"]!}",
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
+              "Harga: Rp ${menu["price"]!}",
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const Spacer(),
+            Center(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue[400],
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.add_shopping_cart),
+                label: const Text(
+                  "Tambah ke Keranjang",
+                  style: TextStyle(fontSize: 18),
+                ),
+                onPressed: () {
+                  onTambah(menu);
+                  Navigator.pop(context);
+                },
               ),
             ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
+    );
+  }
+}
+
+// Halaman keranjang minuman ☕🧺
+class KeranjangPage extends StatelessWidget {
+  final List<Map<String, dynamic>> keranjang;
+
+  const KeranjangPage({super.key, required this.keranjang});
+
+  @override
+  Widget build(BuildContext context) {
+    int total = keranjang.fold(
+        0, (sum, item) => sum + (item['harga'] * item['qty'] as int));
+
+    return Scaffold(
+      backgroundColor: Colors.blue[50],
+      appBar: AppBar(
+        backgroundColor: Colors.blue[400],
+        title: const Text("Keranjang"),
+      ),
+      body: keranjang.isEmpty
+          ? const Center(child: Text("Keranjang kosong ☕"))
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: keranjang.length,
+                    itemBuilder: (context, index) {
+                      final item = keranjang[index];
+                      return ListTile(
+                        leading: Image.asset(
+                          item['image'],
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.cover,
+                        ),
+                        title: Text(item['nama']),
+                        subtitle: Text("Rp ${item['harga']} x ${item['qty']}"),
+                        trailing: Text(
+                            "Rp ${(item['harga'] * item['qty']).toString()}"),
+                      );
+                    },
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  color: Colors.blue[100],
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Total:",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        "Rp $total",
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
